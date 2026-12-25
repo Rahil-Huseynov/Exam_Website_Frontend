@@ -28,20 +28,32 @@ function isStaticOrSystemPath(pathname: string): boolean {
     pathname === "/favicon.png" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
-    pathname === "/manifest.webmanifest"
+    pathname === "/manifest.webmanifest" ||
+
+    /\.(?:png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|pdf|mp4|webm)$/i.test(pathname)
+  )
+}
+
+function isMaintenanceExemptPath(pathname: string): boolean {
+  const pathWithoutLocale =
+    pathname.replace(/^\/(az|en|ru)(?=\/|$)/, "") || "/"
+
+  return (
+    pathWithoutLocale === "/maintenance" ||
+    pathWithoutLocale.startsWith("/maintenance/") ||
+    pathWithoutLocale === "/login" ||
+    pathWithoutLocale === "/admin" ||
+    pathWithoutLocale.startsWith("/admin/")
   )
 }
 
 function isPaymentCallbackPath(pathname: string): boolean {
+  const pathWithoutLocale =
+    pathname.replace(/^\/(az|en|ru)(?=\/|$)/, "") || "/"
+
   return (
-    pathname === "/payment-success" ||
-    pathname === "/payment-error" ||
-    pathname === "/az/payment-success" ||
-    pathname === "/az/payment-error" ||
-    pathname === "/en/payment-success" ||
-    pathname === "/en/payment-error" ||
-    pathname === "/ru/payment-success" ||
-    pathname === "/ru/payment-error"
+    pathWithoutLocale === "/payment-success" ||
+    pathWithoutLocale === "/payment-error"
   )
 }
 
@@ -61,14 +73,22 @@ function createLocaleHeaders(
 async function isMaintenanceEnabled(): Promise<boolean> {
   const API_URL = process.env.NEXT_PUBLIC_API_URL
 
-  if (!API_URL) return false
+  if (!API_URL) {
+    return false
+  }
 
   try {
-    const response = await fetch(`${API_URL}/feature/maintenance`, {
-      cache: "no-store",
-    })
+    const response = await fetch(
+      `${API_URL}/feature/maintenance`,
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(3000),
+      }
+    )
 
-    if (!response.ok) return false
+    if (!response.ok) {
+      return false
+    }
 
     const data: { key?: string; enabled?: boolean } =
       await response.json()
@@ -88,33 +108,6 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next()
   }
 
-  // Maintenance page must always remain accessible
-  if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
-    return NextResponse.next()
-  }
-
-  // Payment callbacks
-  if (isPaymentCallbackPath(pathname)) {
-    const locale = getLocaleFromPathname(pathname) ?? DEFAULT_LOCALE
-
-    const headers = createLocaleHeaders(req, locale, pathname)
-
-    return NextResponse.next({
-      request: { headers },
-    })
-  }
-
-  // Maintenance check
-  const maintenanceEnabled = await isMaintenanceEnabled()
-
-  if (maintenanceEnabled) {
-    const maintenanceUrl = req.nextUrl.clone()
-    maintenanceUrl.pathname = "/maintenance"
-    maintenanceUrl.search = ""
-
-    return NextResponse.redirect(maintenanceUrl)
-  }
-
   // Detect locale
   const locale = getLocaleFromPathname(pathname)
 
@@ -130,6 +123,37 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Payment callbacks
+  if (isPaymentCallbackPath(pathname)) {
+    const headers = createLocaleHeaders(req, locale, pathname)
+
+    const internalPathname = pathname.replace(
+      new RegExp(`^/${locale}(?=/|$)`),
+      ""
+    )
+
+    const url = req.nextUrl.clone()
+    url.pathname = internalPathname || "/"
+
+    return NextResponse.rewrite(url, {
+      request: { headers },
+    })
+  }
+
+  // Maintenance pages, login and admin remain accessible
+  if (!isMaintenanceExemptPath(pathname)) {
+    const maintenanceEnabled = await isMaintenanceEnabled()
+
+    if (maintenanceEnabled) {
+      const maintenanceUrl = req.nextUrl.clone()
+
+      maintenanceUrl.pathname = `/${locale}/maintenance`
+      maintenanceUrl.search = ""
+
+      return NextResponse.redirect(maintenanceUrl)
+    }
+  }
+
   // Preserve original pathname for metadata
   const headers = createLocaleHeaders(req, locale, pathname)
 
@@ -140,7 +164,6 @@ export async function proxy(req: NextRequest) {
   )
 
   const url = req.nextUrl.clone()
-
   url.pathname = internalPathname || "/"
 
   return NextResponse.rewrite(url, {
@@ -153,4 +176,3 @@ export const config = {
     "/((?!_next/|api/|favicon.ico|favicon.png|robots.txt|sitemap.xml|manifest.webmanifest).*)",
   ],
 }
-

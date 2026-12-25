@@ -1,7 +1,8 @@
+import { ThemeProvider } from "@/components/theme-provider"
 import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { headers } from "next/headers"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist } from "next/font/google"
 
 import { AuthProvider } from "@/contexts/auth-context"
 import { LocaleProvider } from "@/contexts/locale-context"
@@ -10,20 +11,11 @@ import "./globals.css"
 
 import { ToastContainer } from "react-toastify"
 
-import { MaintenanceWatcher } from "@/components/MaintenanceWatcher"
-import MaintenanceClient from "@/components/MaintenanceClient"
-import { MaintenanceGuard } from "@/components/MaintenanceGuard"
-import { ThemeProvider } from "@/components/theme-provider"
-
 const geist = Geist({
   subsets: ["latin"],
   display: "swap",
 })
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  display: "swap",
-})
 
 const SITE_URL = "https://imtahanver.net"
 
@@ -84,7 +76,7 @@ function getPathWithoutLocale(
   const prefix = `/${locale}`
 
   if (pathname === prefix) {
-    return `/${locale}/`
+    return "/"
   }
 
   if (pathname.startsWith(`${prefix}/`)) {
@@ -112,32 +104,17 @@ export async function generateMetadata(): Promise<Metadata> {
   )
 
   const canonicalPath =
-    pathWithoutLocale === `${locale}/`
+    pathWithoutLocale === "/"
       ? `/${locale}`
       : `/${locale}${pathWithoutLocale}`
 
   const canonicalUrl = `${SITE_URL}${canonicalPath}`
 
   const alternateLanguages = {
-    az:
-      pathWithoutLocale === `${locale}/`
-        ? `${SITE_URL}/az`
-        : `${SITE_URL}/az${pathWithoutLocale}`,
-
-    en:
-      pathWithoutLocale === `${locale}/`
-        ? `${SITE_URL}/en`
-        : `${SITE_URL}/en${pathWithoutLocale}`,
-
-    ru:
-      pathWithoutLocale === `${locale}/`
-        ? `${SITE_URL}/ru`
-        : `${SITE_URL}/ru${pathWithoutLocale}`,
-
-    "x-default":
-      pathWithoutLocale === `${locale}/`
-        ? `${SITE_URL}/az`
-        : `${SITE_URL}/az${pathWithoutLocale}`,
+    az: `${SITE_URL}/az${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+    en: `${SITE_URL}/en${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+    ru: `${SITE_URL}/ru${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
+    "x-default": `${SITE_URL}/az${pathWithoutLocale === "/" ? "" : pathWithoutLocale}`,
   }
 
   return {
@@ -412,12 +389,6 @@ export default async function RootLayout({
         >
           <LocaleProvider>
             <AuthProvider>
-              <MaintenanceClient />
-
-              <MaintenanceWatcher />
-
-              <MaintenanceGuard />
-
               {children}
             </AuthProvider>
 
