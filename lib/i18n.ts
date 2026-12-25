@@ -256,6 +256,8 @@ export const translations = {
 
     creatingToken: "Token yaradılır...",
 
+    loginInvalidCredentials: "Email və ya parol yanlışdır",
+    somethingWentWrong: "Xəta baş verdi. Yenidən cəhd edin",
     errLoadExams: "İmtahanlar yüklənmədi",
     errLoginRequired: "İmtahana başlamaq üçün giriş edin.",
     errTokenNotCreated: "Token yaradılmadı.",
@@ -985,6 +987,8 @@ export const translations = {
     "downloadStillDesc": "Bizimlə əlaqə saxlayın, sizə kömək etməyə hazırıq.",
   },
   en: {
+    "loginInvalidCredentials": "Incorrect email or password",
+    "somethingWentWrong": "Something went wrong. Please try again",
     login: "Login",
     "moreDetails": "More Details",
     logout: "Logout",
@@ -1964,6 +1968,8 @@ export const translations = {
     "downloadStillDesc": "Contact us and we’ll be happy to help.",
   },
   ru: {
+    "loginInvalidCredentials": "Неверный email или пароль",
+    "somethingWentWrong": "Произошла ошибка. Попробуйте ещё раз",
     login: "Войти",
     "moreDetails": "Подробнее",
     logout: "Выйти",

@@ -539,15 +539,50 @@ class ApiClient {
           "Недостаточно средств на балансе",
         )
       }
-        const { locale } = useLocale()
-      
-      const publicNoAuthEndpoints = [`/${locale}/`, `/${locale}/faq`, `/${locale}/contact-us`]
+      const locale = this.getLocale()
+
+      const publicNoAuthEndpoints = [
+        `/${locale}/`,
+        `/${locale}/faq`,
+        `/${locale}/contact-us`,
+      ]
+
       const suppress401OnAuth =
         res.status === 401 &&
-        (endpoint.startsWith(`/${locale}/auth/`) || publicNoAuthEndpoints.some((p) => endpoint === p))
-      const shouldToast = typeof window !== "undefined" && !options.skipToast && !suppress401OnAuth
-      if (shouldToast) this.toastRequestError(message, toastId)
-      throw new Error(`${message} (Status: ${res.status})`)
+        (
+          endpoint.startsWith("/auth/") ||
+          publicNoAuthEndpoints.includes(endpoint)
+        )
+
+      const shouldToast =
+        typeof window !== "undefined" &&
+        !options.skipToast &&
+        !suppress401OnAuth
+
+      if (shouldToast) {
+        this.toastRequestError(message, toastId)
+      }
+
+      const error = new Error(`${message} (Status: ${res.status}`) as Error & {
+        status?: number
+        statusCode?: number
+        response?: {
+          status: number
+          data: any
+        }
+      }
+
+      error.status = res.status
+      error.statusCode = res.status
+      error.response = {
+        status: res.status,
+        data: {
+          message: serverMsg,
+          statusCode: res.status,
+        },
+      }
+
+      throw error
     }
     if ((options as any).rawResponse) {
       return res as unknown as T
@@ -560,6 +595,7 @@ class ApiClient {
     const data = await this.request<LoginResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+      skipToast: true,
     })
     const token = data.accessToken || (data as any).access_token
     if (token) this.setToken(token)
@@ -665,7 +701,7 @@ class ApiClient {
   }
 
   async getExamById(id: string): Promise<Exam> {
-    return this.request(`/banks/${id}`)  
+    return this.request(`/banks/${id}`)
   }
   async updateUniversity(
     universityId: string,

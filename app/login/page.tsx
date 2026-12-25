@@ -27,12 +27,12 @@ export default function LoginPage() {
     }
   }, []);
 
-   useEffect(() => {
+  useEffect(() => {
     if (user !== null) {
       router.replace(`/${locale}/dashboard`)
     }
   }, []);
-  
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const em = email.trim()
@@ -61,6 +61,20 @@ export default function LoginPage() {
         router.replace(`/${locale}/dashboard`)
       }
     } catch (err: any) {
+      const status =
+        err?.response?.status ??
+        err?.statusCode ??
+        err?.status
+
+      if (status === 403 || status === 401) {
+        toast.error(t("loginInvalidCredentials"), {
+          toastId: "login:error",
+        })
+      } else {
+        toast.error(t("somethingWentWrong"), {
+          toastId: "login:error",
+        })
+      }
     } finally {
       setLoading(false)
     }
