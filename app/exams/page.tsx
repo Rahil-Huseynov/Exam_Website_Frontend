@@ -231,7 +231,9 @@ export default function ExamsPage() {
         window.sessionStorage.setItem(`exam_attempt_${token}`, attemptId);
       }
 
-      router.push(`/${locale}/exam-token/${token}`);
+      router.push(
+        `/${locale}/exam-token/${encodeURIComponent(token)}`
+      );
     } catch (e: any) {
       toast.error(e?.message || t("errStartExam"));
     } finally {
