@@ -1,6 +1,7 @@
+
 "use client"
 
-import { use, useEffect, useMemo, useRef, useState } from "react"
+import { use, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
 
@@ -16,185 +17,352 @@ import { useTranslation } from "@/lib/i18n"
 
 type AnyParams = Promise<Record<string, string | undefined>>
 
-export default function ExamTokenPage({ params }: { params: AnyParams }) {
+type AttemptResult = {
+  attemptId: string
+  bankId: string
+}
+
+export default function ExamTokenPage({
+  params,
+}: {
+  params: AnyParams
+}) {
   const p = use(params)
-  const token = useMemo(() => String(p.token || ""), [p])
+  const token = String(p.token || "")
 
   const router = useRouter()
-  const refreshedOnceRef = useRef(false)
   const { user, loading: authLoading, refreshUser } = useAuth()
   const { locale } = useLocale()
   const { t } = useTranslation(locale)
 
   const [attemptId, setAttemptId] = useState("")
-  const [bankId, setBankId] = useState("")
   const [loading, setLoading] = useState(true)
   const [guardEnabled, setGuardEnabled] = useState(false)
 
   const allowingRef = useRef(false)
-  
+  const refreshedOnceRef = useRef(false)
+  const redirectedRef = useRef(false)
+
+  const guardEnabledRef = useRef(false)
+  const tRef = useRef(t)
+  const refreshUserRef = useRef(refreshUser)
+
+  const initializationRef = useRef<{
+    key: string
+    promise: Promise<AttemptResult>
+  } | null>(null)
+
+  // Keep the latest functions without restarting effects.
+  tRef.current = t
+  refreshUserRef.current = refreshUser
+  guardEnabledRef.current = guardEnabled
 
   const confirmLeave = () => {
     if (allowingRef.current) return true
-    return window.confirm(t("exam.leave_confirm"))
+
+    return window.confirm(
+      tRef.current("exam.leave_confirm")
+    )
   }
+
+  const guardedReplace = (url: string) => {
+    if (allowingRef.current) {
+      router.replace(url)
+      return
+    }
+
+    if (!guardEnabledRef.current) {
+      router.replace(url)
+      return
+    }
+
+    const ok = confirmLeave()
+
+    if (!ok) return
+
+    allowingRef.current = true
+    guardEnabledRef.current = false
+    setGuardEnabled(false)
+
+    router.replace(url)
+  }
+
+  // Enable navigation protection after an attempt is available.
   useEffect(() => {
-    if (attemptId) setGuardEnabled(true)
+    if (attemptId) {
+      setGuardEnabled(true)
+    }
   }, [attemptId])
 
+  // Prevent accidental tab close or page reload during the exam.
   useEffect(() => {
     if (!guardEnabled) return
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault()
       e.returnValue = ""
-      return ""
     }
 
     window.addEventListener("beforeunload", handleBeforeUnload)
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload)
+
+    return () => {
+      window.removeEventListener(
+        "beforeunload",
+        handleBeforeUnload
+      )
+    }
   }, [guardEnabled])
 
+  // Handle browser back button.
   useEffect(() => {
     if (!guardEnabled) return
 
-    history.pushState({ guard: true }, "", window.location.href)
+    history.pushState(
+      { examNavigationGuard: true },
+      "",
+      window.location.href
+    )
 
     const handlePopState = () => {
       const ok = confirmLeave()
+
       if (ok) {
         allowingRef.current = true
+        guardEnabledRef.current = false
         setGuardEnabled(false)
         history.back()
       } else {
-        history.pushState({ guard: true }, "", window.location.href)
+        history.pushState(
+          { examNavigationGuard: true },
+          "",
+          window.location.href
+        )
       }
     }
 
     window.addEventListener("popstate", handlePopState)
-    return () => window.removeEventListener("popstate", handlePopState)
-  }, [guardEnabled, t])
 
+    return () => {
+      window.removeEventListener(
+        "popstate",
+        handlePopState
+      )
+    }
+  }, [guardEnabled])
+
+  // Protect internal navigation links during the exam.
   useEffect(() => {
     if (!guardEnabled) return
 
     const onClickCapture = (e: MouseEvent) => {
       if (allowingRef.current) return
-
       if (e.button !== 0) return
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return
+      }
 
       const target = e.target as HTMLElement | null
       if (!target) return
 
-      const a = target.closest("a") as HTMLAnchorElement | null
-      if (!a) return
+      const anchor = target.closest("a") as HTMLAnchorElement | null
+      if (!anchor) return
 
-      const href = a.getAttribute("href") || ""
+      const href = anchor.getAttribute("href") || ""
 
       if (!href || href.startsWith("#")) return
-      if (a.target === "_blank") return
-      if (href.startsWith("http")) return
+      if (anchor.target === "_blank") return
+      if (/^(https?:|mailto:|tel:)/i.test(href)) return
 
       const ok = confirmLeave()
+
       if (!ok) {
         e.preventDefault()
         e.stopPropagation()
-      } else {
-        allowingRef.current = true
-        setGuardEnabled(false)
+        return
       }
+
+      allowingRef.current = true
+      guardEnabledRef.current = false
+      setGuardEnabled(false)
     }
 
-    document.addEventListener("click", onClickCapture, true)
-    return () => document.removeEventListener("click", onClickCapture, true)
-  }, [guardEnabled, t])
+    document.addEventListener(
+      "click",
+      onClickCapture,
+      true
+    )
 
-  const guardedReplace = (url: string) => {
-    if (!guardEnabled) return router.replace(url)
-    const ok = confirmLeave()
-    if (!ok) return
-    allowingRef.current = true
-    setGuardEnabled(false)
-    router.replace(url)
-  }
+    return () => {
+      document.removeEventListener(
+        "click",
+        onClickCapture,
+        true
+      )
+    }
+  }, [guardEnabled])
+
+  // Initialize the exam attempt.
   useEffect(() => {
-  if (authLoading) return;
+    if (authLoading) return
 
-  if (!user?.id) {
-    toast.error(t("examTokenNotLoggedIn"));
-    guardedReplace(`/${locale}/login`);
-    return;
-  }
+    if (!user?.id) {
+      if (!redirectedRef.current) {
+        redirectedRef.current = true
 
-  if (!token) {
-    toast.error(t("examTokenMissing"));
-    guardedReplace(`/${locale}/dashboard`);
-    return;
-  }
-
-  ;(async () => {
-    try {
-      setLoading(true);
-
-      const storedBankId =
-        typeof window !== "undefined"
-          ? window.sessionStorage.getItem(`exam_token_bank_${token}`)
-          : null;
-
-      if (!storedBankId) {
-        toast.error(t("examTokenBankMissingSession"));
-        guardedReplace(`/${locale}/dashboard`);
-        return;
+        toast.error(tRef.current("examTokenNotLoggedIn"))
+        guardedReplace(`/${locale}/login`)
       }
 
-      setBankId(String(storedBankId));
+      setLoading(false)
+      return
+    }
 
-      const attemptKey = `exam_attempt_${token}`;
-      let existingAttemptId =
-        typeof window !== "undefined"
-          ? window.sessionStorage.getItem(attemptKey)
-          : null;
+    if (!token) {
+      if (!redirectedRef.current) {
+        redirectedRef.current = true
 
-      // Əgər session-da yoxdursa, backend-dən token ilə cəhd et (köhnə tokenlər üçün fallback)
-      if (!existingAttemptId) {
-        const created = await api.createAttemptWithToken(String(storedBankId), user.id, token);
-        existingAttemptId = String((created as any).attemptId || "");
-        if (existingAttemptId && typeof window !== "undefined") {
-          window.sessionStorage.setItem(attemptKey, existingAttemptId);
+        toast.error(tRef.current("examTokenMissing"))
+        guardedReplace(`/${locale}/dashboard`)
+      }
+
+      setLoading(false)
+      return
+    }
+
+    let cancelled = false
+
+    const userId = Number(user.id)
+    const initializationKey = `${userId}:${token}`
+
+    async function initializeAttempt() {
+      try {
+        setLoading(true)
+
+        // Reuse an existing initialization request if one is running.
+        let initialization = initializationRef.current
+
+        if (
+          !initialization ||
+          initialization.key !== initializationKey
+        ) {
+          const promise = (async (): Promise<AttemptResult> => {
+            const storedBankId = window.sessionStorage.getItem(
+              `exam_token_bank_${token}`
+            )
+
+            if (!storedBankId) {
+              throw new Error(
+                tRef.current("examTokenBankMissingSession")
+              )
+            }
+
+            const attemptKey = `exam_attempt_${token}`
+
+            let existingAttemptId =
+              window.sessionStorage.getItem(attemptKey)
+
+            // Fallback for older tokens without a stored attempt.
+            if (!existingAttemptId) {
+              const created = await api.createAttemptWithToken(
+                String(storedBankId),
+                userId,
+                token
+              )
+
+              existingAttemptId = String(
+                (created as any).attemptId || ""
+              )
+
+              if (existingAttemptId) {
+                window.sessionStorage.setItem(
+                  attemptKey,
+                  existingAttemptId
+                )
+              }
+            }
+
+            if (!existingAttemptId) {
+              throw new Error(
+                tRef.current("examTokenAttemptIdMissing")
+              )
+            }
+
+            return {
+              attemptId: existingAttemptId,
+              bankId: String(storedBankId),
+            }
+          })()
+
+          initialization = {
+            key: initializationKey,
+            promise,
+          }
+
+          initializationRef.current = initialization
+        }
+
+        const result = await initialization.promise
+
+        if (cancelled) return
+
+        setAttemptId(result.attemptId)
+
+        if (!refreshedOnceRef.current) {
+          refreshedOnceRef.current = true
+
+          void refreshUserRef.current()
+        }
+      } catch (error: any) {
+        if (cancelled) return
+
+        toast.error(
+          error?.message ||
+            tRef.current("examTokenStartFail")
+        )
+
+        if (!redirectedRef.current) {
+          redirectedRef.current = true
+          guardedReplace(`/${locale}/dashboard`)
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
         }
       }
-
-      if (!existingAttemptId) {
-        toast.error(t("examTokenAttemptIdMissing"));
-        guardedReplace(`/${locale}/dashboard`);
-        return;
-      }
-
-      setAttemptId(existingAttemptId);
-
-      if (!refreshedOnceRef.current) {
-        refreshedOnceRef.current = true;
-        void refreshUser();
-      }
-    } catch (e: any) {
-      toast.error(e?.message || t("examTokenStartFail"));
-      guardedReplace(`/${locale}/dashboard`);
-    } finally {
-      setLoading(false);
     }
-  })();
-}, [authLoading, user?.id, token, refreshUser, t]);
+
+    void initializeAttempt()
+
+    return () => {
+      cancelled = true
+    }
+  }, [authLoading, user?.id, token, locale])
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-50 via-blue-50 to-cyan-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
       <Navbar />
-      <ToastContainer position="top-right" autoClose={2200} newestOnTop closeOnClick pauseOnHover theme="colored" />
+
+      <ToastContainer
+        position="top-right"
+        autoClose={2200}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        theme="colored"
+      />
 
       <main className="container mx-auto px-4 py-8">
         {loading ? (
           <Card className="backdrop-blur-xl bg-white/85 dark:bg-gray-950/80 border-white/20 shadow-2xl">
-            <CardContent className="py-12 text-center text-sm text-muted-foreground">{t("loadingText")}</CardContent>
+            <CardContent className="py-12 text-center text-sm text-muted-foreground">
+              {t("loadingText")}
+            </CardContent>
           </Card>
         ) : !attemptId ? (
           <Card className="backdrop-blur-xl bg-white/85 dark:bg-gray-950/80 border-white/20 shadow-2xl">
@@ -208,6 +376,7 @@ export default function ExamTokenPage({ params }: { params: AnyParams }) {
             userId={user!.id}
             onFinished={() => {
               allowingRef.current = true
+              guardEnabledRef.current = false
               setGuardEnabled(false)
             }}
           />
