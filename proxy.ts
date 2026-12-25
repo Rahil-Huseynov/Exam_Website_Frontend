@@ -21,6 +21,10 @@ function getLocaleFromPathname(pathname: string): Locale | null {
 }
 
 function isStaticOrSystemPath(pathname: string): boolean {
+  if (/^\/(?:az|en|ru)\/exam-token\/[^/]+\/?$/.test(pathname)) {
+    return false
+  }
+
   return (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
@@ -29,10 +33,9 @@ function isStaticOrSystemPath(pathname: string): boolean {
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
     pathname === "/manifest.webmanifest" ||
-    /\.[^/]+$/.test(pathname)
+    /\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?|ttf|map|txt|xml)$/i.test(pathname)
   )
 }
-
 function isPaymentCallbackPath(pathname: string): boolean {
   return (
     pathname === "/payment-success" ||
