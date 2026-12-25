@@ -1,9 +1,11 @@
+
 import type { MetadataRoute } from "next"
 
 const BASE_URL = "https://imtahanver.net"
 
-const API_URL =
+const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || ""
+).replace(/\/+$/, "")
 
 const LOCALES = ["az", "en", "ru"] as const
 
@@ -61,53 +63,54 @@ const PUBLIC_PAGES = [
 
 async function getNews(): Promise<PublicNewsItem[]> {
   if (!API_URL) {
+    console.warn("Sitemap: NEXT_PUBLIC_API_URL is not configured.")
     return []
   }
 
   try {
-    /*
-     * Get published news.
-     *
-     * If your backend already exposes only published
-     * news through this endpoint, this is enough.
-     */
-    const response = await fetch(
-      `${API_URL}/news`,
-      {
-        cache: "no-store",
-      }
-    )
+    const response = await fetch(`${API_URL}/news`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      next: {
+        revalidate: 3600,
+        tags: ["sitemap-news"],
+      },
+    })
 
     if (!response.ok) {
+      console.error(
+        `Sitemap news API returned status: ${response.status}`
+      )
       return []
     }
 
     const data = await response.json()
 
-    /*
-     * Supports:
-     * { items: [...] }
-     *
-     * and also a direct array.
-     */
-    const items = Array.isArray(data)
+    const items: unknown[] = Array.isArray(data)
       ? data
       : Array.isArray(data?.items)
         ? data.items
         : []
 
     return items.filter(
-      (item: PublicNewsItem) =>
-        item &&
-        item.id &&
-        item.isPublished !== false
+      (item): item is PublicNewsItem => {
+        if (!item || typeof item !== "object") {
+          return false
+        }
+
+        const newsItem = item as PublicNewsItem
+
+        return (
+          typeof newsItem.id === "string" &&
+          newsItem.id.length > 0 &&
+          newsItem.isPublished !== false
+        )
+      }
     )
   } catch (error) {
-    console.error(
-      "Sitemap news fetch failed:",
-      error
-    )
-
+    console.error("Sitemap news fetch failed:", error)
     return []
   }
 }
@@ -115,55 +118,36 @@ async function getNews(): Promise<PublicNewsItem[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
 
-  /*
-   * Static public pages
-   */
-  const staticPages: MetadataRoute.Sitemap =
-    LOCALES.flatMap((locale) =>
+  const staticPages: MetadataRoute.Sitemap = LOCALES.flatMap(
+    (locale) =>
       PUBLIC_PAGES.map((page) => ({
-        url:
-          `${BASE_URL}/${locale}${page.path}`,
-
+        url: `${BASE_URL}/${locale}${page.path}`,
         lastModified: now,
-
-        changeFrequency:
-          page.changeFrequency,
-
+        changeFrequency: page.changeFrequency,
         priority: page.priority,
       }))
-    )
+  )
 
-  /*
-   * Dynamic news pages
-   */
   const news = await getNews()
 
-  const newsPages: MetadataRoute.Sitemap =
-    news.flatMap((item) => {
-      const encodedId =
-        encodeURIComponent(item.id)
+  const newsPages: MetadataRoute.Sitemap = news.flatMap(
+    (item) => {
+      const encodedId = encodeURIComponent(item.id)
 
       const lastModified =
         item.updatedAt ||
         item.publishedAt ||
         item.createdAt ||
-        now
+        now.toISOString()
 
       return LOCALES.map((locale) => ({
-        url:
-          `${BASE_URL}/${locale}/news/${encodedId}`,
-
-        lastModified,
-
-        changeFrequency:
-          "weekly" as const,
-
+        url: `${BASE_URL}/${locale}/news/${encodedId}`,
+        lastModified: new Date(lastModified),
+        changeFrequency: "weekly" as const,
         priority: 0.8,
       }))
-    })
+    }
+  )
 
-  return [
-    ...staticPages,
-    ...newsPages,
-  ]
+  return [...staticPages, ...newsPages]
 }
