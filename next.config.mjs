@@ -1,4 +1,15 @@
 
+// Local development only: when the API runs on http://localhost, the CSP has to allow it.
+// For a real (https) API these lists are empty and the headers stay exactly as before.
+const localApi = [
+  ...new Set(
+    [process.env.NEXT_PUBLIC_API_URL, process.env.NEXT_PUBLIC_API_URL_FOR_IMAGE]
+      .map((url) => /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(?=\/|$)/.exec(url ?? "")?.[0])
+      .filter(Boolean),
+  ),
+]
+const localSources = localApi.map((origin) => ` ${origin}`).join("")
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
@@ -26,9 +37,9 @@ const nextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https:",
+              `img-src 'self' data: blob: https:${localSources}`,
               "font-src 'self' data: https:",
-              "connect-src 'self' https:",
+              `connect-src 'self' https:${localSources}`,
               "media-src 'self' blob: https:",
               "object-src 'none'",
               "base-uri 'self'",
@@ -37,7 +48,7 @@ const nextConfig = {
               "frame-src 'self' https:",
               "worker-src 'self' blob:",
               "manifest-src 'self'",
-              "upgrade-insecure-requests",
+              ...(localApi.length ? [] : ["upgrade-insecure-requests"]),
             ].join("; "),
           },
           {

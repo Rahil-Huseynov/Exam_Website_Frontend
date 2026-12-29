@@ -57,6 +57,8 @@ export default function LoginPage() {
       toast.success(t("loginSuccess"), { toastId: `login:ok:${Date.now()}` })
       if (user && (user.role === "admin" || user.role === "superadmin")) {
         router.replace(`/${locale}/admin`)
+      } else if (user?.role === "teacher") {
+        router.replace(`/${locale}/teacher`)
       } else {
         router.replace(`/${locale}/dashboard`)
       }

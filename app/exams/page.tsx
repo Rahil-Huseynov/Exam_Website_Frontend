@@ -425,6 +425,7 @@ export default function ExamsPage() {
                       <CardDescription className="space-y-1">
                         <div>{tUniName(exam.university, locale)}</div>
                         <div className="font-medium text-violet-600">{tSubjName(exam.subject, locale)}</div>
+                        <div className="text-xs">{t("teacher.author")}: {exam.author ?? "imtahanver.net"}</div>
                       </CardDescription>
                     </CardHeader>
 

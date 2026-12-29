@@ -834,6 +834,7 @@ export default function DashboardPage() {
                           >
                             <div className="min-w-0 flex-1">
                               <div className="font-medium text-sm">{exam.title || exam.name}</div>
+                              <div className="text-xs text-muted-foreground">{t("teacher.author")}: {exam.author ?? "imtahanver.net"}</div>
 
                               <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2">
                                 {showAIBadge ? (

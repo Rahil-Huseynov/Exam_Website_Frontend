@@ -12,7 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Globe, Menu, Wallet, LogOut, Shield, ArrowDownToLine } from "lucide-react"
+import { Globe, Menu, Wallet, LogOut, Shield, ArrowDownToLine, GraduationCap } from "lucide-react"
 import { fromCents, toCents } from "@/lib/utils"
 import { useRouter } from "next/navigation"
 import { ThemeToggle } from "./ThemeToggle"
@@ -178,6 +178,18 @@ export function Navbar() {
                     <Link href={`/${locale}/contact`}>{t("contact")}</Link>
                   </DropdownMenuItem>
 
+                  {safeUser.role === "teacher" && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild className="rounded-xl cursor-pointer">
+                        <Link href={`/${locale}/teacher`} className="flex items-center gap-2">
+                          <GraduationCap className="h-4 w-4" />
+                          {t("teacher.panel")}
+                        </Link>
+                      </DropdownMenuItem>
+                    </>
+                  )}
+
                   {(safeUser.role === "admin" || safeUser.role === "superadmin") && (
                     <>
                       <DropdownMenuSeparator />
@@ -200,6 +212,19 @@ export function Navbar() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              {safeUser.role === "teacher" && (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="hidden 2xl:inline-flex rounded-full border-primary/30 hover:bg-primary/10 bg-transparent"
+                >
+                  <Link href={`/${locale}/teacher`} className="flex items-center gap-2">
+                    <GraduationCap className="h-4 w-4" />
+                    {t("teacher")}
+                  </Link>
+                </Button>
+              )}
 
               {(safeUser.role === "admin" || safeUser.role === "superadmin") && (
                 <Button

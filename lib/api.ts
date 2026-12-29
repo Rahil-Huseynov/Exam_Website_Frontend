@@ -11,7 +11,7 @@ export interface User {
   email: string
   balance: number
   publicId: string
-  role: "client" | "admin" | "superadmin"
+  role: "client" | "teacher" | "admin" | "superadmin"
 }
 
 export type ApiUser = {
@@ -225,6 +225,8 @@ export interface Exam {
   random: boolean
   durationMinutes: number
   type: "TEST" | "WRITING"
+  author?: string
+  status?: "DRAFT" | "PENDING" | "APPROVED" | "REJECTED"
 }
 export type NewsAdminItem = {
   id: string
@@ -589,6 +591,10 @@ class ApiClient {
     }
     const text = await res.text()
     return (text ? JSON.parse(text) : {}) as T
+  }
+  /** Authenticated request for feature modules (see lib/teacher-api.ts). */
+  send<T>(endpoint: string, options: Parameters<ApiClient["request"]>[1] = {}) {
+    return this.request<T>(endpoint, options)
   }
   // ================== AUTH ==================
   async login(email: string, password: string) {

@@ -25,6 +25,8 @@ import PdfConverterPage from "@/components/admin/pdfconverter"
 import PDFCreatorPage from "@/components/admin/pdf-creator"
 import SettingsPage from "@/components/admin/settings"
 import AdminUsersTab from "@/components/admin/users-tab"
+import { ModerationTab } from "@/components/admin/moderation-tab"
+import { TeachersTab } from "@/components/admin/teachers-tab"
 import { api, Starts } from "@/lib/api"
 import { toast } from "react-toastify"
 import { Navbar } from "@/components/navbar"
@@ -171,6 +173,14 @@ export default function AdminPage() {
 ">
                   {t("manageExams")}
                 </TabsTrigger>
+                <TabsTrigger value="moderation" className="text-xs sm:text-sm whitespace-nowrap data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-600">
+                  {t("teacher.moderation.tab")}
+                </TabsTrigger>
+
+                <TabsTrigger value="teachers" className="text-xs sm:text-sm whitespace-nowrap data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-600">
+                  {t("teacher.admin.tab")}
+                </TabsTrigger>
+
                 {isSuperAdmin && (
                   <TabsTrigger value="universities" className="text-xs sm:text-sm whitespace-nowrap 
     data-[state=active]:bg-purple-600
@@ -261,6 +271,14 @@ export default function AdminPage() {
 
             <TabsContent value="exams" className="overflow-x-auto">
               <ExamsTab />
+            </TabsContent>
+
+            <TabsContent value="moderation" className="overflow-x-auto">
+              <ModerationTab />
+            </TabsContent>
+
+            <TabsContent value="teachers" className="overflow-x-auto">
+              <TeachersTab />
             </TabsContent>
 
             <TabsContent value="universities" className="overflow-x-auto">

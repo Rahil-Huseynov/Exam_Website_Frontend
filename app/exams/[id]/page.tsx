@@ -24,6 +24,7 @@ import {
   Share2,
   Link2,
   Check,
+  UserRound,
 } from "lucide-react"
 import { toast, ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
@@ -276,6 +277,12 @@ export default function ExamDetailsPage() {
                           <Layers className="h-4 w-4" />
                         </div>
                         <span>{tSubjName(exam.subject, locale)}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 text-muted-foreground">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+                          <UserRound className="h-4 w-4" />
+                        </div>
+                        <span>{t("teacher.author")}: {exam.author ?? "imtahanver.net"}</span>
                       </div>
                     </div>
                   </div>

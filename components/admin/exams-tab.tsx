@@ -1238,6 +1238,10 @@ export function ExamsTab() {
                 <div key={exam.id} className="flex items-center justify-between p-4 border rounded-lg">
                   <div className="space-y-1">
                     <p className="font-medium">{exam.title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {t("teacher.author")}: {exam.author ?? "imtahanver.net"}
+                      {exam.status && exam.status !== "APPROVED" ? ` • ${t(`teacher.status.${exam.status}`)}` : ""}
+                    </p>
                     <p className="text-sm text-muted-foreground">
                       {exam.university.name} • {exam.subject.name} • {exam.year} • <span className="text-sm text-muted-foreground">
                         {exam.random ? t("exams.ui.random") : t("exams.ui.sequential")}</span> • <span className="text-sm text-muted-foreground">{exam.durationMinutes} {t("minutes")}</span> • {exam.type}
