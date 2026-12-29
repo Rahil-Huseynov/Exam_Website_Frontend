@@ -1,4 +1,5 @@
 "use client"
+import { formatServerMessage } from "@/lib/api-errors"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useLocale } from "@/contexts/locale-context"
 import { useTranslation } from "@/lib/i18n"
@@ -595,8 +596,8 @@ export function ExamsTab() {
         body: JSON.stringify(payload),
       })
       if (!res.ok) {
-        const msg = await res.text().catch(() => t("exams.errors.add_failed"))
-        throw new Error(msg || t("exams.errors.add_failed"))
+        const body = await res.json().catch(() => null)
+        throw new Error(formatServerMessage(body?.message, locale) || t("exams.errors.add_failed"))
       }
       const created = (await res.json()) as any
       setBankQuestions((prev) => [{

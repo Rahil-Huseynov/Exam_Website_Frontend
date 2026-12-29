@@ -1,7 +1,7 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "react-toastify"
 import { api, type AdminResultItem } from "@/lib/api"
 import { useLocale } from "@/contexts/locale-context"
 import { useTranslation } from "@/lib/i18n"
@@ -66,7 +66,7 @@ export function ResultsTab() {
       setPages(res.pages ?? 1)
       setPage(res.page ?? p)
     } catch {
-      toast.error(t("errResultsLoad"))
+      toastError(t("errResultsLoad"))
     } finally {
       setLoading(false)
     }

@@ -1,13 +1,13 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useState } from "react"
+import "./admin-theme.css"
 import { useAuth } from "@/contexts/auth-context"
 import { useLocale } from "@/contexts/locale-context"
 import { useTranslation } from "@/lib/i18n"
 import { useRouter } from "next/navigation"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { UniversitiesTab } from "@/components/admin/universities-tab"
@@ -16,7 +16,10 @@ import { ExamsTab } from "@/components/admin/exams-tab"
 import { BalanceTopUpTab } from "@/components/admin/balance-topup-tab"
 import { AdminsTab } from "@/components/admin/admins-tab"
 
-import { Users, BookOpen, DollarSign, FileText, LogOut, Globe } from "lucide-react"
+import {
+  Users, BookOpen, DollarSign, FileText, ClipboardCheck, GraduationCap, Building2, Library, Wallet,
+  ShieldCheck, Newspaper, ScrollText, BarChart3, FileInput, FilePlus2, Settings, Menu, X, type LucideIcon,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import AdminNewsPage from "@/components/admin/news-tab"
 import { LogsTab } from "@/components/admin/logs-tab"
@@ -28,7 +31,6 @@ import AdminUsersTab from "@/components/admin/users-tab"
 import { ModerationTab } from "@/components/admin/moderation-tab"
 import { TeachersTab } from "@/components/admin/teachers-tab"
 import { api, Starts } from "@/lib/api"
-import { toast } from "react-toastify"
 import { Navbar } from "@/components/navbar"
 import { PublicNavbar } from "@/components/public-navbar"
 
@@ -43,6 +45,8 @@ export default function AdminPage() {
 
   const [stats, setStats] = useState<Starts | null>(null)
   const [statsLoading, setStatsLoading] = useState(false)
+  const [section, setSection] = useState("exams")
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const loadStarts = async () => {
     try {
@@ -52,7 +56,7 @@ export default function AdminPage() {
       setStats(res)
 
     } catch (e: any) {
-      toast.error(t("errAdminsLoad"))
+      toastError(t("errAdminsLoad"))
     } finally {
       setStatsLoading(false)
     }
@@ -92,183 +96,135 @@ export default function AdminPage() {
   }
   const isSuperAdmin = user?.role === "superadmin"
 
+  type NavItem = { value: string; label: string; icon: LucideIcon; superOnly?: boolean }
+  const groups: { title: string; items: NavItem[] }[] = [
+    {
+      title: t("adminNav.learning"),
+      items: [
+        { value: "exams", label: t("manageExams"), icon: BookOpen },
+        { value: "moderation", label: t("teacher.moderation.tab"), icon: ClipboardCheck },
+        { value: "universities", label: t("manageUniversities"), icon: Building2, superOnly: true },
+        { value: "subjects", label: t("manageSubjects"), icon: Library, superOnly: true },
+        { value: "results", label: t("resultsTitle"), icon: BarChart3 },
+      ],
+    },
+    {
+      title: t("adminNav.people"),
+      items: [
+        { value: "teachers", label: t("teacher.admin.tab"), icon: GraduationCap },
+        { value: "users", label: t("users.title"), icon: Users, superOnly: true },
+        { value: "admin", label: t("adminsTitle"), icon: ShieldCheck, superOnly: true },
+        { value: "balance", label: t("balance"), icon: Wallet, superOnly: true },
+      ],
+    },
+    {
+      title: t("adminNav.tools"),
+      items: [
+        { value: "news", label: t("news"), icon: Newspaper },
+        { value: "pdfconverter", label: t("pdf.title"), icon: FileInput },
+        { value: "pdfcreator", label: t("pdfcreator"), icon: FilePlus2 },
+      ],
+    },
+    {
+      title: t("adminNav.system"),
+      items: [
+        { value: "logs", label: t("logsTitle"), icon: ScrollText, superOnly: true },
+        { value: "settings", label: t("settings"), icon: Settings, superOnly: true },
+      ],
+    },
+  ]
+  const visible = groups
+    .map((g) => ({ ...g, items: g.items.filter((i) => !i.superOnly || isSuperAdmin) }))
+    .filter((g) => g.items.length)
+  const active = visible.flatMap((g) => g.items).find((i) => i.value === section)
+  const ActiveIcon = active?.icon ?? BookOpen
+
+  const cards: { label: string; hint: string; value: React.ReactNode; icon: LucideIcon; tone: string }[] = [
+    { label: t("totalUsers"), hint: t("adminCardUsersHint"), value: stats?.totalUsers, icon: Users, tone: "indigo" },
+    { label: t("totalExams"), hint: t("adminCardExamsHint"), value: stats?.totalExams, icon: BookOpen, tone: "sky" },
+    { label: t("totalRevenue"), hint: t("adminCardRevenueHint"), value: stats ? `${stats.totalRevenue} AZN` : undefined, icon: DollarSign, tone: "emerald" },
+    { label: t("examsTaken"), hint: t("adminCardTakenHint"), value: stats?.totalAttempts, icon: FileText, tone: "amber" },
+  ]
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="admin-shell min-h-screen">
       {user ? <Navbar /> : <PublicNavbar />}
 
-      <main className="w-full min-h-screen px-3 sm:px-4 md:px-6 py-4 sm:py-6 md:py-8">
-        <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-          <div className="flex justify-between gap-3 sm:gap-4">
-            <div className="space-y-1 sm:space-y-2">
-              <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-balance bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                {t("adminPanel")}
-              </h1>
-              <p className="text-xs sm:text-sm md:text-base text-muted-foreground">{t("systemOverview")}</p>
+      <Tabs
+        orientation="vertical"
+        value={section}
+        onValueChange={(value) => {
+          setSection(value)
+          setMenuOpen(false)
+        }}
+        className="flex w-full flex-col gap-0 lg:flex-row"
+      >
+        <aside className="admin-sidebar lg:sticky lg:top-20 lg:h-[calc(100vh-5rem)] lg:w-64 lg:shrink-0 lg:overflow-y-auto">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 lg:px-5 lg:py-5">
+            <div className="min-w-0">
+              <div className="truncate text-base font-bold text-white">{t("adminPanel")}</div>
+              <div className="truncate text-xs text-slate-400">{user.email}</div>
             </div>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-sm text-white lg:hidden"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {t("adminNav.menu")}
+            </button>
           </div>
+          <TabsList className={`${menuOpen ? "flex" : "hidden"} h-auto w-full flex-col items-stretch justify-start gap-1 rounded-none bg-transparent px-3 pb-5 lg:flex`}>
+            {visible.map((group) => (
+              <div key={group.title} role="presentation" className="flex flex-col gap-1">
+                <div className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  {group.title}
+                </div>
+                {group.items.map(({ value, label, icon: Icon }) => (
+                  <TabsTrigger key={value} value={value} className="admin-nav-item">
+                    <Icon className="h-4 w-4" />
+                    <span className="truncate">{label}</span>
+                  </TabsTrigger>
+                ))}
+              </div>
+            ))}
+          </TabsList>
+        </aside>
 
-          {isSuperAdmin ?
-            <div className="grid gap-3 sm:gap-4 md:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              <Card className="border-purple-100 shadow-lg sm:shadow-xl shadow-purple-100/50 backdrop-blur-sm bg-background">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-6 py-3 sm:py-4">
-                  <CardTitle className="text-xs sm:text-sm font-medium">{t("totalUsers")}</CardTitle>
-                  <Users className="h-4 w-4 text-purple-500 flex-shrink-0" />
-                </CardHeader>
-                <CardContent className="px-4 sm:px-6 pb-4">
-                  <div className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                    {stats?.totalUsers}
+        <main className="min-w-0 flex-1 px-3 py-5 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <header className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/25">
+                  <ActiveIcon className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{active?.label}</h1>
+                  <p className="text-sm text-muted-foreground">{t("systemOverview")}</p>
+                </div>
+              </div>
+              <span className="rounded-full border bg-card px-3 py-1 text-xs font-medium capitalize">{user.role}</span>
+            </header>
+
+            {isSuperAdmin && (
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                {cards.map(({ label, hint, value, icon: Icon, tone }) => (
+                  <div key={label} className="rounded-2xl border bg-card p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</span>
+                      <span className={`admin-tone admin-tone-${tone}`}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{statsLoading ? "…" : value}</div>
+                    <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1 sm:mt-2">{t("adminCardUsersHint")}</p>
-                </CardContent>
-              </Card>
+                ))}
+              </div>
+            )}
 
-              <Card className="border-purple-100 shadow-lg sm:shadow-xl shadow-purple-100/50 backdrop-blur-sm bg-background">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-6 py-3 sm:py-4">
-                  <CardTitle className="text-xs sm:text-sm font-medium">{t("totalExams")}</CardTitle>
-                  <BookOpen className="h-4 w-4 text-cyan-500 flex-shrink-0" />
-                </CardHeader>
-                <CardContent className="px-4 sm:px-6 pb-4">
-                  <div className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                    {stats?.totalExams}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 sm:mt-2">{t("adminCardExamsHint")}</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-purple-100 shadow-lg sm:shadow-xl shadow-purple-100/50 backdrop-blur-sm bg-background">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-6 py-3 sm:py-4">
-                  <CardTitle className="text-xs sm:text-sm font-medium">{t("totalRevenue")}</CardTitle>
-                  <DollarSign className="h-4 w-4 text-purple-500 flex-shrink-0" />
-                </CardHeader>
-                <CardContent className="px-4 sm:px-6 pb-4">
-                  <div className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                    {stats?.totalRevenue} AZN
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 sm:mt-2">{t("adminCardRevenueHint")}</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-purple-100 shadow-lg sm:shadow-xl shadow-purple-100/50 backdrop-blur-sm bg-background">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-6 py-3 sm:py-4">
-                  <CardTitle className="text-xs sm:text-sm font-medium">{t("examsTaken")}</CardTitle>
-                  <FileText className="h-4 w-4 text-cyan-500 flex-shrink-0" />
-                </CardHeader>
-                <CardContent className="px-4 sm:px-6 pb-4">
-                  <div className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-                    {stats?.totalAttempts}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 sm:mt-2">{t("adminCardTakenHint")}</p>
-                </CardContent>
-              </Card>
-            </div>
-            : ''}
-
-          <Tabs defaultValue="exams" className="space-y-4 sm:space-y-6 w-full overflow-hidden">
-            <div className="overflow-x-auto -mx-3 sm:-mx-4 md:-mx-6 px-3 sm:px-4 md:px-6">
-              <TabsList className="bg-background border border-purple-100 rounded-lg sm:rounded-xl inline-flex min-w-full h-full sm:w-full gap-1 sm:gap-2 p-1 sm:p-2">
-                <TabsTrigger value="exams" className="text-xs sm:text-sm whitespace-nowrap 
-    data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600
-">
-                  {t("manageExams")}
-                </TabsTrigger>
-                <TabsTrigger value="moderation" className="text-xs sm:text-sm whitespace-nowrap data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-600">
-                  {t("teacher.moderation.tab")}
-                </TabsTrigger>
-
-                <TabsTrigger value="teachers" className="text-xs sm:text-sm whitespace-nowrap data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-600">
-                  {t("teacher.admin.tab")}
-                </TabsTrigger>
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="universities" className="text-xs sm:text-sm whitespace-nowrap 
-    data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600
-    ">
-                    {t("manageUniversities")}
-                  </TabsTrigger>
-                )}
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="subjects" className="text-xs sm:text-sm whitespace-nowrap
-                    data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("manageSubjects")}
-                  </TabsTrigger>
-                )}
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="balance" className="text-xs sm:text-sm whitespace-nowrap
-                    data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("balance")}
-                  </TabsTrigger>
-                )}
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="admin" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("adminsTitle")}
-                  </TabsTrigger>
-                )}
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="users" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("users.title")}
-                  </TabsTrigger>
-                )}
-
-                <TabsTrigger value="news" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                  {t("news")}
-                </TabsTrigger>
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="logs" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("logsTitle")}
-                  </TabsTrigger>
-                )}
-
-                <TabsTrigger value="results" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                  {t("resultsTitle")}
-                </TabsTrigger>
-
-                <TabsTrigger value="pdfconverter" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                  {t("pdf.title")}
-                </TabsTrigger>
-
-                <TabsTrigger value="pdfcreator" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                  {t("pdfcreator")}
-                </TabsTrigger>
-
-                {isSuperAdmin && (
-                  <TabsTrigger value="settings" className="text-xs sm:text-sm whitespace-nowrap   data-[state=active]:bg-purple-600
-    data-[state=active]:text-white
-    data-[state=active]:border-purple-600">
-                    {t("settings")}
-                  </TabsTrigger>
-                )}
-
-              </TabsList>
-
-            </div>
-
+            <div className="min-w-0">
             <TabsContent value="exams" className="overflow-x-auto">
               <ExamsTab />
             </TabsContent>
@@ -324,9 +280,10 @@ export default function AdminPage() {
             <TabsContent value="settings" className="overflow-x-auto">
               <SettingsPage />
             </TabsContent>
-          </Tabs>
-        </div>
-      </main>
+            </div>
+          </div>
+        </main>
+      </Tabs>
     </div>
   )
 }

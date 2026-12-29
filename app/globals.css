@@ -255,3 +255,5 @@
   .latex-preview .italic {
     font-style: italic;
   }
+/* Multi-line API errors (one line per invalid field). */
+.Toastify__toast { white-space: pre-line; }

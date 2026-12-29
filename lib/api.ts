@@ -1,6 +1,7 @@
 "use client"
+import { toastApiError } from "@/lib/toast-errors"
+import { formatServerMessage } from "@/lib/api-errors"
 import { useLocale } from "@/contexts/locale-context"
-import { toast } from "react-toastify"
 const API_URL = process.env.NEXT_PUBLIC_API_URL
 // ================== TYPES ==================
 export interface User {
@@ -399,6 +400,9 @@ class ApiClient {
   // ------------------ helpers (locale) ------------------
   private getLocale(): "az" | "en" | "ru" {
     if (typeof window === "undefined") return "en"
+    // Same source of truth as LocaleProvider: the language in the URL.
+    const fromUrl = window.location.pathname.split("/")[1]
+    if (fromUrl === "az" || fromUrl === "en" || fromUrl === "ru") return fromUrl
     const ls =
       window.localStorage.getItem("locale") ||
       window.localStorage.getItem("lang") ||
@@ -411,7 +415,7 @@ class ApiClient {
     }
     const ck = pick("locale") || pick("lang") || pick("NEXT_LOCALE")
     if (ck === "az" || ck === "en" || ck === "ru") return ck
-    return "en"
+    return "az"
   }
   private pickLang(az: string, en: string, ru: string) {
     const l = this.getLocale()
@@ -473,8 +477,8 @@ class ApiClient {
     }
     return this.pickLang("Xəta baş verdi.", "Something went wrong.", "Произошла ошибка.")
   }
-  private toastRequestError(message: string, toastId: string) {
-    toast.error(message, { toastId })
+  private toastRequestError(message: string) {
+    toastApiError(message)
   }
   private async request<T>(
     endpoint: string,
@@ -487,8 +491,7 @@ class ApiClient {
         "NEXT_PUBLIC_API_URL не найден. Укажите в .env.",
       )
       if (typeof window !== "undefined" && !options.skipToast) {
-        const toastId = `reqerr:apiurl:${Date.now()}:${Math.random().toString(16).slice(2)}`
-        this.toastRequestError(msg, toastId)
+        this.toastRequestError(msg)
       }
       throw new Error("NEXT_PUBLIC_API_URL tapılmadı. .env-də set et.")
     }
@@ -499,7 +502,6 @@ class ApiClient {
     if (!isFormData) headers["Content-Type"] = headers["Content-Type"] ?? "application/json"
     if (process.env.NEXT_PUBLIC_API_KEY) headers["x-api-key"] = process.env.NEXT_PUBLIC_API_KEY
     if (this.token) headers["Authorization"] = `Bearer ${this.token}`
-    const toastId = `reqerr:${endpoint}:${Date.now()}:${Math.random().toString(16).slice(2)}`
     const bodyToSend: BodyInit | null | undefined =
       options.json !== undefined ? JSON.stringify(options.json) : options.body
     let res: Response
@@ -512,13 +514,13 @@ class ApiClient {
     } catch {
       const message = this.getDefaultErrMsg(0)
       if (typeof window !== "undefined" && !options.skipToast) {
-        this.toastRequestError(message, toastId)
+        this.toastRequestError(message)
       }
       throw new Error("Network error")
     }
     if (!res.ok) {
       const contentType = res.headers.get("content-type") || ""
-      let serverMsg = ""
+      let serverMsg: any = ""
       try {
         if (contentType.includes("application/json")) {
           const j: any = await res.json()
@@ -529,7 +531,11 @@ class ApiClient {
       } catch {
         serverMsg = ""
       }
-      let message = serverMsg ? this.pickFrom3Lang(serverMsg) : this.getDefaultErrMsg(res.status)
+      let message = serverMsg
+        ? formatServerMessage(serverMsg, this.getLocale() as "az" | "en" | "ru")
+        : this.getDefaultErrMsg(res.status)
+      // class-validator sends an array; the checks below expect text.
+      if (Array.isArray(serverMsg)) serverMsg = serverMsg.join("\n")
       if (
         serverMsg &&
         serverMsg.toLowerCase().includes("balans") &&
@@ -562,7 +568,7 @@ class ApiClient {
         !suppress401OnAuth
 
       if (shouldToast) {
-        this.toastRequestError(message, toastId)
+        this.toastRequestError(message)
       }
 
       const error = new Error(`${message} (Status: ${res.status}`) as Error & {
@@ -862,7 +868,7 @@ class ApiClient {
     )
   }
   async revokeExamToken(bankId: string, userId: number, token: string) {
-    return this.request<{ ok: true; revoked: boolean }>(`/banks/${encodeURIComponent(bankId)}/exam/revoke`, {
+    return this.request<{ ok: true; revoked: boolean }>(`/banks/${encodeURIComponent(bankId)}/exam-token/revoke`, {
       method: "POST",
       json: { userId, token },
     })

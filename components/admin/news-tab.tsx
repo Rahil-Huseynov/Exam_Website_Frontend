@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "react-toastify"
 import { api } from "@/lib/api"
@@ -163,7 +164,7 @@ export default function AdminNewsPage() {
       setItems(res.items || [])
       setTotalPages(res.meta?.pages || 1)
     } catch (e: any) {
-      toast.error(e?.message || t("adminNewsError"))
+      toastError(e?.message || t("adminNewsError"))
     } finally {
       setLoading(false)
     }
@@ -205,15 +206,15 @@ export default function AdminNewsPage() {
       setImageUrl(res.url)
       toast.success(t("adminNewsImageUploaded"))
     } catch (e: any) {
-      toast.error(e?.message || t("adminNewsUploadError"))
+      toastError(e?.message || t("adminNewsUploadError"))
     } finally {
       setUploading(false)
     }
   }
 
   const save = async () => {
-    if (!titleAz.trim()) return toast.error(t("adminNewsTitleAzRequired"))
-    if (!contentAz.trim()) return toast.error(t("adminNewsContentAzRequired"))
+    if (!titleAz.trim()) return toastError(t("adminNewsTitleAzRequired"))
+    if (!contentAz.trim()) return toastError(t("adminNewsContentAzRequired"))
 
     const payload: CreateNewsPayload = {
       titleAz: titleAz.trim(),
@@ -243,7 +244,7 @@ export default function AdminNewsPage() {
       resetForm()
       await load()
     } catch (e: any) {
-      toast.error(e?.message || t("adminNewsError"))
+      toastError(e?.message || t("adminNewsError"))
     } finally {
       setLoading(false)
     }
@@ -261,7 +262,7 @@ export default function AdminNewsPage() {
       }
       await load()
     } catch (e: any) {
-      toast.error(e?.message || t("adminNewsError"))
+      toastError(e?.message || t("adminNewsError"))
     } finally {
       setLoading(false)
     }
@@ -275,7 +276,7 @@ export default function AdminNewsPage() {
       toast.success(t("adminNewsDeleted"))
       await load()
     } catch (e: any) {
-      toast.error(e?.message || t("adminNewsError"))
+      toastError(e?.message || t("adminNewsError"))
     } finally {
       setLoading(false)
     }

@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toastError, toastSuccess } from "@/lib/toast"
 import { DocumentPicker } from "./document-picker"
+import { validateTeacher } from "./teacher-validation"
 
 function RegisterTeacherForm({ onDone }: { onDone: () => void }) {
   const { locale } = useLocale()
@@ -44,6 +45,11 @@ function RegisterTeacherForm({ onDone }: { onDone: () => void }) {
     e.preventDefault()
     const element = e.currentTarget
     const data = new FormData(element)
+    const problem = validateTeacher(data)
+    if (problem) {
+      element.querySelector<HTMLInputElement>(`[name="${problem.field}"]`)?.focus()
+      return toastError(t(problem.key))
+    }
     if (!images.idFront.length || !images.diploma.length) return toastError(t("teacher.reg.imagesRequired"))
     documents.forEach(({ name }) => images[name].forEach((file) => data.append(name, file)))
     try {
@@ -66,7 +72,7 @@ function RegisterTeacherForm({ onDone }: { onDone: () => void }) {
         <CardDescription>{t("teacher.reg.desc")}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit} autoComplete="off" className="grid gap-4 md:grid-cols-2">
+        <form onSubmit={submit} noValidate autoComplete="off" className="grid gap-4 md:grid-cols-2">
           {fields.map(({ label, ...field }) => (
             <div key={field.name} className="space-y-2">
               <Label htmlFor={`teacher-${field.name}`}>{label}</Label>

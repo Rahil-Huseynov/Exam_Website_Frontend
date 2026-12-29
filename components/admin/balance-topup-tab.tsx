@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useMemo, useState } from "react"
 import { toast } from "react-toastify"
 import { api } from "@/lib/api"
@@ -40,7 +41,7 @@ export function BalanceTopUpTab() {
   const pid = useMemo(() => publicId.trim().toUpperCase(), [publicId])
 
   const onSearch = async () => {
-    if (!pid) return toast.error(t("errPublicIdRequired"))
+    if (!pid) return toastError(t("errPublicIdRequired"))
 
     setSearching(true)
     try {
@@ -49,18 +50,18 @@ export function BalanceTopUpTab() {
       toast.success(t("userFound"))
     } catch (e: any) {
       setFoundUser(null)
-      toast.error(String(e?.message || t("userNotFound")))
+      toastError(String(e?.message || t("userNotFound")))
     } finally {
       setSearching(false)
     }
   }
 
   const onSubmit = async () => {
-    if (!pid) return toast.error(t("errPublicIdRequired"))
-    if (!Number.isFinite(amountNum) || amountNum <= 0) return toast.error(t("errAmountInvalid"))
+    if (!pid) return toastError(t("errPublicIdRequired"))
+    if (!Number.isFinite(amountNum) || amountNum <= 0) return toastError(t("errAmountInvalid"))
 
     if (!foundUser || foundUser.publicId !== pid) {
-      return toast.error(t("errConfirmUserFirst"))
+      return toastError(t("errConfirmUserFirst"))
     }
 
     setLoading(true)
@@ -72,7 +73,7 @@ export function BalanceTopUpTab() {
 
       setAmount("5")
     } catch (e: any) {
-      toast.error(String(e?.message || t("errGeneric")))
+      toastError(String(e?.message || t("errGeneric")))
     } finally {
       setLoading(false)
     }

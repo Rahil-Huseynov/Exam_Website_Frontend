@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "react-toastify"
 import { api, type AdminListItem } from "@/lib/api"
@@ -51,7 +52,7 @@ export function AdminsTab() {
       const res = await api.getAdmins(1, 100, "")
       setAdmins(res.users || [])
     } catch (e: any) {
-      toast.error(t("errAdminsLoad"))
+      toastError(t("errAdminsLoad"))
     } finally {
       setLoadingList(false)
     }
@@ -63,8 +64,8 @@ export function AdminsTab() {
 
   const submitCreate = async () => {
     const e = email.trim().toLowerCase()
-    if (!e) return toast.error(t("errEmailRequired"))
-    if (!password || password.length < 6) return toast.error(t("errPasswordTooShort"))
+    if (!e) return toastError(t("errEmailRequired"))
+    if (!password || password.length < 6) return toastError(t("errPasswordTooShort"))
 
     setCreating(true)
     try {
@@ -83,7 +84,7 @@ export function AdminsTab() {
       setRole("admin")
       await loadAdmins()
     } catch (e: any) {
-      toast.error(t("errGeneric"))
+      toastError(t("errGeneric"))
     } finally {
       setCreating(false)
     }
@@ -109,7 +110,7 @@ export function AdminsTab() {
       role: edit.role,
     }
     if (edit.password.trim()) {
-      if (edit.password.trim().length < 6) return toast.error(t("errPasswordTooShort"))
+      if (edit.password.trim().length < 6) return toastError(t("errPasswordTooShort"))
       payload.password = edit.password.trim()
     }
 
@@ -119,7 +120,7 @@ export function AdminsTab() {
       setAdmins((prev) => prev.map((x) => (x.id === edit.id ? { ...x, ...updated } : x)))
       setEdit(null)
     } catch {
-      toast.error(t("errUpdateFailed"))
+      toastError(t("errUpdateFailed"))
     }
   }
 
@@ -131,7 +132,7 @@ export function AdminsTab() {
       setAdmins((prev) => prev.filter((x) => x.id !== id))
       if (edit?.id === id) setEdit(null)
     } catch {
-      toast.error(t("errDeleteFailed"))
+      toastError(t("errDeleteFailed"))
     }
   }
 

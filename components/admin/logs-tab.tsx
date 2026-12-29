@@ -1,7 +1,7 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "react-toastify"
 import { api, LogItem } from "@/lib/api"
 import { useLocale } from "@/contexts/locale-context"
 import { useTranslation } from "@/lib/i18n"
@@ -66,7 +66,7 @@ export function LogsTab() {
       setItems(res.data ?? [])
       setTotal(Number(res.total ?? 0))
     } catch {
-      toast.error(t("logs.loadError"))
+      toastError(t("logs.loadError"))
     } finally {
       setLoading(false)
     }

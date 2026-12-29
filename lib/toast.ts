@@ -1,7 +1,8 @@
 import { toast } from "react-toastify"
+import { toastComponentError } from "./toast-errors"
 
 export const toastSuccess = (msg: string) => toast.success(msg)
-export const toastError = (msg: string) => toast.error(msg)
+export const toastError = (msg: string) => toastComponentError(msg)
 export const toastInfo = (msg: string) => toast.info(msg)
 
 export function toastConfirm(message: string, onYes: () => void) {
