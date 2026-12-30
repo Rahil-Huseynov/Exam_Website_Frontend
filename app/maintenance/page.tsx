@@ -14,7 +14,7 @@ export default function MaintenancePage() {
 
   return (
     <>
-      <div className="min-h-screen flex flex-col bg-white">
+      <div className="min-h-screen flex flex-col bg-background">
         {user ? <Navbar /> : <PublicNavbar />}
 
         <div className="containerspecific">
@@ -136,6 +136,10 @@ export default function MaintenancePage() {
               font-size: 15px;
             }
           }
+          :global(.dark) .containerspecific { background: var(--background); }
+          :global(.dark) .card { background: var(--card); color: var(--card-foreground); border-color: var(--border); }
+          :global(.dark) .card h1, :global(.dark) .card h2, :global(.dark) .card h3 { color: var(--card-foreground); }
+          :global(.dark) .card p { color: var(--muted-foreground); }
         `}</style>
       </div>
       <Footer />

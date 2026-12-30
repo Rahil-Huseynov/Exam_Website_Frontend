@@ -37,10 +37,10 @@ const dateFmt = (d: string) => {
 }
 
 const statusColor = (s: number) => {
-  if (s >= 500) return "text-red-600 bg-red-50 border-red-300"
-  if (s >= 400) return "text-orange-600 bg-orange-50 border-orange-300"
-  if (s >= 300) return "text-yellow-600 bg-yellow-50 border-yellow-300"
-  return "text-green-600 bg-green-50 border-green-300"
+  if (s >= 500) return "text-red-600 bg-red-50 border-red-300 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800"
+  if (s >= 400) return "text-orange-600 bg-orange-50 border-orange-300 dark:bg-orange-950/40 dark:text-orange-300 dark:border-orange-800"
+  if (s >= 300) return "text-yellow-600 bg-yellow-50 border-yellow-300 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-800"
+  return "text-green-600 bg-green-50 border-green-300 dark:bg-green-950/40 dark:text-green-300 dark:border-green-800"
 }
 
 /* ================= COMPONENT ================= */

@@ -119,7 +119,7 @@ export function BalanceTopUpTab() {
           <p className="text-xs text-muted-foreground">{t("topUpHint")}</p>
         </div>
         {foundUser && (
-          <div className="rounded-xl border border-purple-100 bg-white/80 p-4">
+          <div className="rounded-xl border border-purple-100 dark:border-border bg-white/80 dark:bg-muted p-4">
             <div className="flex items-center justify-between">
               <div className="font-semibold">{displayName}</div>
               <div className="text-xs text-muted-foreground">{foundUser.publicId}</div>

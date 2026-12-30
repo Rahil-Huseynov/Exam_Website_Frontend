@@ -147,7 +147,7 @@ export default function AdminUsersModern() {
             <div className="max-w-7xl mx-auto">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
                     <div>
-                        <h1 className="text-2xl font-semibold text-slate-800 break-all [word-break:break-all] [overflow-wrap:anywhere]">{t("users.title")}</h1>
+                        <h1 className="text-2xl font-semibold text-foreground break-all [word-break:break-all] [overflow-wrap:anywhere]">{t("users.title")}</h1>
                         <p className="text-sm text-slate-500 break-all [word-break:break-all] [overflow-wrap:anywhere]">{t("users.subtitle")}</p>
                     </div>
 
@@ -192,7 +192,7 @@ export default function AdminUsersModern() {
                  <div className="bg-background rounded-2xl shadow p-4">
                     <div className="flex items-center justify-between mb-3">
                         <div className="text-sm text-slate-600 break-all [word-break:break-all] [overflow-wrap:anywhere]">
-                            {t("labels.total")}: <span className="font-medium text-slate-800 break-all [word-break:break-all] [overflow-wrap:anywhere]">{totalCount}</span> {t("labels.users")}
+                            {t("labels.total")}: <span className="font-medium text-foreground break-all [word-break:break-all] [overflow-wrap:anywhere]">{totalCount}</span> {t("labels.users")}
                         </div>
                         <div className="hidden sm:flex items-center gap-2">
                             <div className="text-sm text-slate-500">{t("labels.page")}</div>
@@ -244,10 +244,10 @@ export default function AdminUsersModern() {
                                         <tr key={u.id} className="hover:bg-background border-b last:border-b-0">
                                             <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-slate-600 break-all [word-break:break-all] [overflow-wrap:anywhere]">{(page - 1) * limit + idx + 1}</td>
                                             <td className="text-center px-2 sm:px-4 py-3 dark:text-white font-mono text-xs text-slate-700 break-all [word-break:break-all] [overflow-wrap:anywhere]">{u.publicId ?? "-"}</td>
-                                            <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-slate-800 break-all [word-break:break-all] [overflow-wrap:anywhere]">{u.email}</td>
+                                            <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-foreground break-all [word-break:break-all] [overflow-wrap:anywhere]">{u.email}</td>
                                             <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-slate-700 break-all [word-break:break-all] [overflow-wrap:anywhere]">{formatName(u)}</td>
                                             <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-slate-600 break-all [word-break:break-all] [overflow-wrap:anywhere]">{u.role ?? "-"}</td>
-                                            <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-right font-medium text-xs sm:text-sm text-slate-800 break-all [word-break:break-all] [overflow-wrap:anywhere]">{formatBalance(u.balance)} <span className="text-xs text-slate-400">AZN</span></td>
+                                            <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-right font-medium text-xs sm:text-sm text-foreground break-all [word-break:break-all] [overflow-wrap:anywhere]">{formatBalance(u.balance)} <span className="text-xs text-slate-400">AZN</span></td>
                                             <td className="text-center px-2 sm:px-4 py-3 dark:text-white text-xs sm:text-sm text-slate-500 break-all [word-break:break-all] [overflow-wrap:anywhere]">{formatDate(u.createdAt)}</td>
                                             <td className="text-center px-2 sm:px-4 py-3">
                                                 <div className="flex justify-center items-center gap-2">
@@ -281,7 +281,7 @@ export default function AdminUsersModern() {
                     <div className="relative w-full max-w-4xl bg-background rounded-2xl shadow-2xl overflow-hidden" style={{ maxHeight: "88vh" }}>
                         <div className="flex items-center justify-between gap-4 p-4 border-b">
                             <div>
-                                <h3 className="text-lg font-semibold text-slate-800 break-all [word-break:break-all] [overflow-wrap:anywhere]">{selectedUser?.email ?? selectedUserFull?.email}</h3>
+                                <h3 className="text-lg font-semibold text-foreground break-all [word-break:break-all] [overflow-wrap:anywhere]">{selectedUser?.email ?? selectedUserFull?.email}</h3>
                                 <div className="text-sm text-slate-500 break-all [word-break:break-all] [overflow-wrap:anywhere]">{selectedUser?.publicId ?? selectedUserFull?.publicId ?? ""}</div>
                             </div>
 

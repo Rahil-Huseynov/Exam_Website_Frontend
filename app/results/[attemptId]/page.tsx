@@ -326,17 +326,17 @@ function Stat({
   return (
     <div
       className={`px-4 py-2 rounded-xl ${green
-        ? "bg-emerald-50"
+        ? "bg-emerald-50 dark:bg-emerald-950/40"
         : red
-          ? "bg-rose-50"
+          ? "bg-rose-50 dark:bg-rose-950/40"
           : yellow
-            ? "bg-yellow-50 border border-yellow-300"
-            : "bg-violet-50"
+            ? "bg-yellow-50 border border-yellow-300 dark:bg-yellow-950/40 dark:border-yellow-800"
+            : "bg-violet-50 dark:bg-violet-950/40"
         }`}
     >
       <div className="text-sm text-muted-foreground">{label}</div>
       <div
-        className={`text-2xl font-bold text-black ${yellow ? "text-yellow-700" : ""
+        className={`text-2xl font-bold ${yellow ? "text-yellow-700 dark:text-yellow-300" : "text-foreground"
           } justify-center flex`}
       >
         {value ?? 0}

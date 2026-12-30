@@ -200,7 +200,7 @@ export const latexPreviewStyles = `
     font-family: 'Times New Roman', Times, serif;
     font-size: 16px;
     line-height: 1.6;
-    color: #333;
+    color: inherit;
   }
   
   .latex-preview .math-frac {
@@ -219,7 +219,7 @@ export const latexPreviewStyles = `
   
   .latex-preview .math-frac .frac-line {
     display: block;
-    border-top: 1px solid #333;
+    border-top: 1px solid currentColor;
     margin: 0 1px;
   }
   
@@ -280,7 +280,7 @@ export const latexPreviewStyles = `
   
   /* Kök simvolu üçün xüsusi styling */
   .latex-preview .math-sqrt {
-    border-top: 1px solid #333;
+    border-top: 1px solid currentColor;
     padding-top: 1px;
     margin-top: -1px;
   }

@@ -45,19 +45,15 @@ export function PayoutStatusBadge({ status }: { status: WithdrawalStatus }) {
   return <Badge className={`border-0 text-white ${PAYOUT_STATUS[status].className}`}>{t(PAYOUT_STATUS[status].key)}</Badge>
 }
 
-export function StatCard({ label, value, icon }: { label: string; value: ReactNode; icon: ReactNode }) {
+export function StatCard({ label, value, icon, tone = "indigo" }: { label: string; value: ReactNode; icon: ReactNode; tone?: "indigo" | "sky" | "emerald" | "amber" }) {
   return (
-    <Card className="border-purple-100 dark:border-purple-900/40 shadow-lg shadow-purple-100/50 dark:shadow-none">
-      <CardContent className="px-4 sm:px-6 py-4">
-        <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-medium">
-          <span>{label}</span>
-          <span className="text-purple-500">{icon}</span>
-        </div>
-        <div className="mt-2 text-lg sm:text-2xl font-bold bg-gradient-to-r from-purple-600 to-cyan-600 bg-clip-text text-transparent">
-          {value}
-        </div>
-      </CardContent>
-    </Card>
+    <div className="rounded-2xl border bg-card p-4 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs font-medium text-muted-foreground sm:text-sm">{label}</span>
+        <span className={`admin-tone admin-tone-${tone}`}>{icon}</span>
+      </div>
+      <div className="mt-2 text-xl font-bold tabular-nums sm:text-2xl">{value}</div>
+    </div>
   )
 }
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { api, type Exam, type University, type Subject } from "@/lib/api"
@@ -108,7 +109,7 @@ export default function ExamsPage() {
           const msg = err?.message || t("errLoadExams")
           if (cancelled) return
           setError(msg)
-          toast.error(msg)
+          toastError(msg)
         } finally {
           if (!cancelled) setLoading(false)
         }
@@ -128,7 +129,7 @@ export default function ExamsPage() {
         const yearsData = await api.getExamYears({ universityId: uniId, subjectId: subId })
         setYears(Array.isArray(yearsData) ? [...yearsData].sort((a, b) => b - a) : [])
       } catch (err: any) {
-        toast.error(err?.message || t("errLoadYears"))
+        toastError(err?.message || t("errLoadYears"))
         setYears([])
       }
     })()
@@ -151,7 +152,7 @@ export default function ExamsPage() {
       setHasMore(newExams.length === 10)
     } catch (err: any) {
       setError(err?.message || t("errLoadExams"))
-      toast.error(err?.message || t("errLoadExams"))
+      toastError(err?.message || t("errLoadExams"))
     } finally {
       setLoadingMore(false)
       if (p === 1) setIsInitialLoading(false)
@@ -196,7 +197,7 @@ export default function ExamsPage() {
   async function startExam(exam: Exam) {
     try {
       if (!user?.id) {
-        toast.error(t("errLoginRequired"));
+        toastError(t("errLoginRequired"));
         router.push(`/${locale}/login`);
         return;
       }
@@ -205,7 +206,7 @@ export default function ExamsPage() {
 
       const bankId = String((exam as any).bankId ?? exam.id ?? "");
       if (!bankId) {
-        toast.error(t("errBankNotFound"));
+        toastError(t("errBankNotFound"));
         return;
       }
 
@@ -221,7 +222,7 @@ export default function ExamsPage() {
       const attemptId = String((tok as any)?.attemptId || "");
 
       if (!token || !attemptId) {
-        toast.error(t("errTokenNotCreated"));
+        toastError(t("errTokenNotCreated"));
         return;
       }
 
@@ -235,7 +236,7 @@ export default function ExamsPage() {
         `/${locale}/exam-token/${encodeURIComponent(token)}`
       );
     } catch (e: any) {
-      toast.error(e?.message || t("errStartExam"));
+      toastError(e?.message || t("errStartExam"));
     } finally {
       setStartingId("");
     }
@@ -307,7 +308,7 @@ export default function ExamsPage() {
                   placeholder={t("searchPlaceholder")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-12 h-12 bg-white/80 backdrop-blur-sm border-white/20 shadow-md"
+                  className="pl-12 h-12 bg-white/80 dark:bg-card/80 backdrop-blur-sm border-white/20 dark:border-border shadow-md"
                 />
               </div>
             </div>
@@ -315,7 +316,7 @@ export default function ExamsPage() {
           <div className="grid grid-cols-2 gap-6 w-full sm:flex sm:justify-between sm:items-center">
 
             <Select value={selectedUniversity} onValueChange={setSelectedUniversity}>
-              <SelectTrigger className="h-12 bg-white/80 backdrop-blur-sm border-white/20 shadow-md">
+              <SelectTrigger className="h-12 bg-white/80 dark:bg-card/80 backdrop-blur-sm border-white/20 dark:border-border shadow-md">
                 <Filter className="h-4 w-4 mr-2 shrink-0" />
                 <span title={selectedUniversityFull} className="block truncate max-w-[240px]">
                   {selectedUniversityLabel}
@@ -339,7 +340,7 @@ export default function ExamsPage() {
 
 
             <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-              <SelectTrigger className="h-12 bg-white/80 backdrop-blur-sm border-white/20 shadow-md">
+              <SelectTrigger className="h-12 bg-white/80 dark:bg-card/80 backdrop-blur-sm border-white/20 dark:border-border shadow-md">
                 <Filter className="h-4 w-4 mr-2 shrink-0" />
                 <span title={selectedSubjectFull} className="block truncate max-w-[240px]">
                   {selectedSubjectLabel}
@@ -363,7 +364,7 @@ export default function ExamsPage() {
 
 
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="h-12 bg-white/80 backdrop-blur-sm border-white/20 shadow-md">
+              <SelectTrigger className="h-12 bg-white/80 dark:bg-card/80 backdrop-blur-sm border-white/20 dark:border-border shadow-md">
                 <Filter className="h-4 w-4 mr-2 shrink-0" />
                 <span title={selectedYearFull} className="block truncate max-w-[240px]">
                   {selectedYearLabel}

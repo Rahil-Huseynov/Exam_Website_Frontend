@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "react-toastify"
 import { api } from "@/lib/api"
@@ -24,7 +25,7 @@ type ProfileResp = {
 }
 
 export default function ProfilePage() {
-  const { refreshUser, logout } = useAuth()
+  const { refreshUser, logout, loading: authLoading } = useAuth()
   const { locale } = useLocale()
   const { t } = useTranslation(locale)
 
@@ -64,24 +65,25 @@ export default function ProfilePage() {
         await refreshUser()
       } catch {}
     } catch (e: any) {
-      toast.error(e?.message || t("errDataLoad") || "Məlumatlar yüklənmədi")
+      toastError(e?.message || t("errDataLoad") || "Məlumatlar yüklənmədi")
     } finally {
       setLoading(false)
     }
   }
 
+  // The auth provider puts the saved token on the API client first; asking earlier returns 401.
   useEffect(() => {
-    load()
-  }, [])
+    if (!authLoading) load()
+  }, [authLoading])
 
   const saveProfile = async () => {
-    if (!me?.id) return toast.error(t("errGeneric") || "Xəta baş verdi")
+    if (!me?.id) return toastError(t("errGeneric") || "Xəta baş verdi")
 
     const fn = firstName.trim()
     const ln = lastName.trim()
     const em = email.trim().toLowerCase()
 
-    if (!em) return toast.error(t("errEmailRequired") || "Email daxil edin")
+    if (!em) return toastError(t("errEmailRequired") || "Email daxil edin")
 
     setSaving(true)
     try {
@@ -89,7 +91,7 @@ export default function ProfilePage() {
       toast.success(t("profileUpdated") || "Profil uğurla yeniləndi")
       await load()
     } catch (e: any) {
-      toast.error(e?.message || t("errUpdateFailed") || "Yeniləmə alınmadı")
+      toastError(e?.message || t("errUpdateFailed") || "Yeniləmə alınmadı")
     } finally {
       setSaving(false)
     }
@@ -100,9 +102,9 @@ export default function ProfilePage() {
     const np = newPassword
     const cp = confirmNewPassword
 
-    if (!cur) return toast.error(t("profileErrCurrentPasswordRequired") || "Cari şifrəni yaz")
-    if (!np || np.length < 6) return toast.error(t("errPasswordTooShort") || "Şifrə ən azı 6 simvol olmalıdır")
-    if (np !== cp) return toast.error(t("errPasswordsMismatch") || "Şifrələr uyğun gəlmir")
+    if (!cur) return toastError(t("profileErrCurrentPasswordRequired") || "Cari şifrəni yaz")
+    if (!np || np.length < 6) return toastError(t("errPasswordTooShort") || "Şifrə ən azı 6 simvol olmalıdır")
+    if (np !== cp) return toastError(t("errPasswordsMismatch") || "Şifrələr uyğun gəlmir")
 
     setPwLoading(true)
     try {
@@ -113,7 +115,7 @@ export default function ProfilePage() {
       setNewPassword("")
       setConfirmNewPassword("")
     } catch (e: any) {
-      toast.error(e?.message || t("profileErrPasswordUpdateFailed") || "Şifrə yenilənmədi")
+      toastError(e?.message || t("profileErrPasswordUpdateFailed") || "Şifrə yenilənmədi")
     } finally {
       setPwLoading(false)
     }
@@ -123,7 +125,7 @@ export default function ProfilePage() {
     try {
       await logout()
     } catch (e: any) {
-      toast.error(e?.message || t("errGeneric") || "Xəta baş verdi")
+      toastError(e?.message || t("errGeneric") || "Xəta baş verdi")
     }
   }
 

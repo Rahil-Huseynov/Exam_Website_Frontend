@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { use, useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/api"
@@ -38,7 +39,7 @@ export default function ExamContinuePage({ params }: { params: AnyParams }) {
     }
 
     if (!user?.id) {
-      toast.error(t("examTokenNotLoggedIn") || "Daxil olmalısınız")
+      toastError(t("examTokenNotLoggedIn") || "Daxil olmalısınız")
       router.replace(`/${locale}/login`)
       return
     }
@@ -54,7 +55,7 @@ export default function ExamContinuePage({ params }: { params: AnyParams }) {
         const status = String(s?.status || "").toUpperCase()
 
         if (!s || !status) {
-          toast.error(t("attemptNotCreated") || "İmtahan tapılmadı")
+          toastError(t("attemptNotCreated") || "İmtahan tapılmadı")
           router.replace(`/${locale}/results`)
           return
         }
@@ -66,7 +67,7 @@ export default function ExamContinuePage({ params }: { params: AnyParams }) {
         }
 
         if (status !== "IN_PROGRESS") {
-          toast.error(t("errGeneric") || "İmtahan davam etdirilə bilməz")
+          toastError(t("errGeneric") || "İmtahan davam etdirilə bilməz")
           router.replace(`/${locale}/results`)
           return
         }
@@ -74,7 +75,7 @@ export default function ExamContinuePage({ params }: { params: AnyParams }) {
         setOk(true)
       } catch (e: any) {
         console.error("exam-continue error:", e)
-        toast.error(e?.message || t("errGeneric") || "Xəta baş verdi")
+        toastError(e?.message || t("errGeneric") || "Xəta baş verdi")
         router.replace(`/${locale}/results`)
       } finally {
         setLoading(false)

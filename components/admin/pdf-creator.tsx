@@ -384,12 +384,12 @@ export default function PDFCreatorPage() {
     return (
         <div className="container mx-auto p-4 max-w-4xl">
             <p
-                className="mb-6 text-gray-700"
+                className="mb-6 text-muted-foreground"
                 dangerouslySetInnerHTML={{ __html: t("instructions") }}
             />
 
             <textarea
-                className="w-full h-96 p-4 border border-gray-400 rounded-lg mb-6 font-mono text-sm"
+                className="w-full h-96 p-4 border border-border bg-card text-foreground rounded-lg mb-6 font-mono text-sm"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder={t("placeholder")}
@@ -423,9 +423,9 @@ export default function PDFCreatorPage() {
                     <h2 className="text-2xl font-semibold mb-4">
                         {t("parsedTitle", { count: questions.length })}
                     </h2>
-                    <div className="space-y-6 bg-gray-50 p-6 rounded-lg">
+                    <div className="space-y-6 bg-muted text-foreground p-6 rounded-lg">
                         {questions.map((q) => (
-                            <div key={q.qNo} className="bg-white p-5 rounded shadow-sm border">
+                            <div key={q.qNo} className="bg-card text-card-foreground p-5 rounded shadow-sm border">
                                 <p className="font-bold text-lg mb-3">
                                     {q.qNo}. {q.stem}
                                 </p>

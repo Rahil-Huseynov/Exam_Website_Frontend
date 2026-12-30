@@ -53,9 +53,9 @@ export default function TeacherEarningsPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
-        <StatCard label={t("teacher.stats.available")} value={money(data.available)} icon={<Wallet className="h-4 w-4" />} />
-        <StatCard label={t("teacher.stats.pending")} value={money(data.pending)} icon={<Clock className="h-4 w-4" />} />
-        <StatCard label={t("teacher.stats.paid")} value={money(data.paid)} icon={<DollarSign className="h-4 w-4" />} />
+        <StatCard tone="emerald" label={t("teacher.stats.available")} value={money(data.available)} icon={<Wallet className="h-4 w-4" />} />
+        <StatCard tone="amber" label={t("teacher.stats.pending")} value={money(data.pending)} icon={<Clock className="h-4 w-4" />} />
+        <StatCard tone="indigo" label={t("teacher.stats.paid")} value={money(data.paid)} icon={<DollarSign className="h-4 w-4" />} />
       </div>
 
       <Card>

@@ -266,7 +266,11 @@ export default function PaymentErrorClient() {
             font-size: 26px;
           }
         }
-      `}</style>
+          :global(.dark) .containerspecific { background: var(--background); }
+          :global(.dark) .card { background: var(--card); color: var(--card-foreground); border-color: var(--border); }
+          :global(.dark) .card h1, :global(.dark) .card h2, :global(.dark) .card h3 { color: var(--card-foreground); }
+          :global(.dark) .card p { color: var(--muted-foreground); }
+        `}</style>
     </div>
   );
 }

@@ -165,7 +165,7 @@
     font-family: 'Times New Roman', Times, serif;
     font-size: 16px;
     line-height: 1.6;
-    color: #333;
+    color: inherit;
   }
   
   .latex-preview .math-frac {
@@ -184,7 +184,7 @@
   
   .latex-preview .math-frac .frac-line {
     display: block;
-    border-top: 1px solid #333;
+    border-top: 1px solid currentColor;
     margin: 0 1px;
   }
   
@@ -216,7 +216,7 @@
     left: 0.3em;
     line-height: 1;
     z-index: 2;
-    background-color: #fff;
+    background-color: var(--card);
     padding: 0 1px;
   }
   
@@ -225,7 +225,7 @@
     padding-left: 4px;
     padding-right: 2px;
     margin-left: 2px;
-    border-top: 1px solid #333;
+    border-top: 1px solid currentColor;
     min-height: 0.8em;
     position: relative;
     z-index: 1;
@@ -257,3 +257,7 @@
   }
 /* Multi-line API errors (one line per invalid field). */
 .Toastify__toast { white-space: pre-line; }
+
+/* Toasts follow the theme. */
+.dark .Toastify__toast { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); }
+.dark .Toastify__close-button { color: var(--card-foreground); }

@@ -741,8 +741,8 @@ export function SimpleMathEditor({
       />
 
       {preview && (
-        <div className="mt-2 p-3 border rounded bg-gray-50">
-          <div className="text-xs text-gray-500 mb-1">{t('mathEditor.preview')}</div>
+        <div className="mt-2 p-3 border rounded bg-muted text-foreground">
+          <div className="text-xs text-muted-foreground mb-1">{t('mathEditor.preview')}</div>
           <HTMLEncodedReader content={previewContent} />
         </div>
       )}

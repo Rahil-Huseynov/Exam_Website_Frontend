@@ -1,5 +1,6 @@
 "use client"
 
+import { toastError } from "@/lib/toast"
 import { useEffect, useState } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { api, type Exam } from "@/lib/api"
@@ -99,7 +100,7 @@ export default function ExamDetailsPage() {
         const msg = err?.message || t("errLoadExams")
         if (!cancelled) {
           setError(msg)
-          toast.error(msg)
+          toastError(msg)
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -130,7 +131,7 @@ export default function ExamDetailsPage() {
 
     try {
       if (!user?.id) {
-        toast.error(t("errLoginRequired"))
+        toastError(t("errLoginRequired"))
         router.push(`/${locale}/login`)
         return
       }
@@ -139,7 +140,7 @@ export default function ExamDetailsPage() {
 
       const bankId = String((exam as any).bankId ?? exam.id ?? "")
       if (!bankId) {
-        toast.error(t("errBankNotFound"))
+        toastError(t("errBankNotFound"))
         return
       }
 
@@ -155,7 +156,7 @@ export default function ExamDetailsPage() {
       const attemptId = String((tok as any)?.attemptId || "")
 
       if (!token || !attemptId) {
-        toast.error(t("errTokenNotCreated"))
+        toastError(t("errTokenNotCreated"))
         return
       }
 
@@ -166,7 +167,7 @@ export default function ExamDetailsPage() {
 
       router.push(`/${locale}/exam-token/${token}`)
     } catch (e: any) {
-      toast.error(e?.message || t("errStartExam"))
+      toastError(e?.message || t("errStartExam"))
     } finally {
       setStarting(false)
     }
@@ -188,7 +189,7 @@ export default function ExamDetailsPage() {
       toast.success(t("linkCopied"))
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      toast.error(t("linkCopyFailed"))
+      toastError(t("linkCopyFailed"))
     }
   }
 
