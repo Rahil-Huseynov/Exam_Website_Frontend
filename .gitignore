@@ -95,3 +95,7 @@ android/keystore.properties.save
 
 # Temporary files
 android/variables.gradleo
+
+# tests
+/test-results/
+/playwright-report/
