@@ -1083,12 +1083,12 @@ class ApiClient {
     formData.append("file", file);
     let res: Response;
     try {
-      // rawResponse: true -> request Response obyektini qaytaracaq, JSON parse etməyəcək
+      // rawResponse: true -> request returns the Response object without parsing JSON
       res = await this.request<Response>("/pdfconverter/upload", {
         method: "POST",
         body: formData,
         rawResponse: true,
-        skipToast: true, // stream zamanı toast-ları avtomatik göstərməyək
+        skipToast: true, // do not show automatic toasts while streaming
       });
     } catch (e: any) {
       onError("Şəbəkə xətası: " + (e?.message || String(e)));

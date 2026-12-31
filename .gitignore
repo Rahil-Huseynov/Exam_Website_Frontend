@@ -44,7 +44,7 @@ ios/App/build/
 # Android Studio
 *.iml
 
-# Keystore (ÇOX VACİBDİR)
+# Keystore (VERY IMPORTANT)
 *.jks
 *.keystore
 

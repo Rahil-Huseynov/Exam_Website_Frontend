@@ -1,31 +1,31 @@
-# Testlər
+# Tests
 
-## Unit testlər
+## Unit tests
 
 ```bash
 npm ci
 npm test
 ```
 
-## Brauzer testləri (Playwright)
+## Browser tests (Playwright)
 
-**Yalnız test mühitində işlədin:** testlər universitet, fənn, müəllim və imtahan yaradır.
-`imtahanver.net` ünvanında işə düşmür.
+**Run them in a test environment only:** the tests create universities, subjects, teachers and exams.
+They do not run against `imtahanver.net`.
 
-Lazımdır: test bazası ilə işləyən backend (3002) və bu frontend (3000, `npm run build && npm start`).
+You need a backend connected to a test database (port 3002) and this frontend (port 3000, `npm run build && npm start`).
 
 ```bash
-npx playwright install chromium   # bir dəfə
+npx playwright install chromium   # once
 
 E2E_API_URL=http://localhost:3002/api \
 E2E_API_KEY=<backend API_KEY> \
-E2E_ADMIN_EMAIL=<superadmin e-poçtu> \
-E2E_ADMIN_PASSWORD=<şifrə> \
+E2E_ADMIN_EMAIL=<superadmin email> \
+E2E_ADMIN_PASSWORD=<password> \
 npm run test:e2e
 ```
 
-Backend-in `.env` faylında xarici xidmətlər yerli əvəzedicilərə yönəlməlidir (testlər onları özü işə salır).
-Real SMTP və Epoint istifadə olunmamalıdır:
+The backend `.env` must point external services to local stand-ins (the tests start them).
+Do not use the real SMTP server or Epoint:
 
 ```
 SMTP_HOST=localhost
@@ -40,26 +40,26 @@ EPOINT_GET_STATUS_URL=http://localhost:4010/status
 FRONTEND_URL=http://localhost:3000
 ```
 
-Portları dəyişsəniz `E2E_SMTP_PORT` və `E2E_EPOINT_PORT` verin.
+If you change the ports, set `E2E_SMTP_PORT` and `E2E_EPOINT_PORT`.
 
-Ünvan fərqlidirsə `E2E_BASE_URL` verin. Frontend `NEXT_PUBLIC_API_URL` ilə eyni backend-ə baxmalıdır.
-Testləri dəqiqədə bir neçə dəfə ardıcıl işlətsəniz, backend-in sorğu limiti (120/dəqiqə) onları saxlaya bilər.
+If the frontend runs at another address, set `E2E_BASE_URL`. Its `NEXT_PUBLIC_API_URL` must point to the same backend.
+Running the tests several times within a minute may hit the backend rate limit (120 requests per minute).
 
-## Nə yoxlanılır
+## What is covered
 
-| Fayl | Əhatə |
+| File | Coverage |
 |---|---|
-| `tests/unit/` | API klienti, dil yönləndirməsi, maintenance, PDF-dən sual oxuma, HTML təmizləmə, i18n, köməkçi funksiyalar |
-| `tests/e2e/public.spec.ts` | açıq səhifələr 3 dildə və dark mode-da, əlaqə forması, xəbərlər |
-| `tests/e2e/auth.spec.ts` | qeydiyyat, email təsdiqi, giriş, şifrə bərpası |
-| `tests/e2e/student.spec.ts` | imtahan alışı və keçirilməsi, nəticələr, balans, profil |
-| `tests/e2e/admin.spec.ts` | admin panelin tabları, universitet, fənn, xəbər, balans, admin yaratma |
-| `tests/e2e/teacher-flow.spec.ts` | müəllim axını |
+| `tests/unit/` | API client, language routing, maintenance, reading questions from PDF, HTML sanitising, i18n, helpers |
+| `tests/e2e/public.spec.ts` | public pages in 3 languages and in dark mode, contact form, news |
+| `tests/e2e/auth.spec.ts` | registration, email verification, login, password reset |
+| `tests/e2e/student.spec.ts` | buying and taking an exam, results, balance, profile |
+| `tests/e2e/admin.spec.ts` | admin panel tabs, universities, subjects, news, balance, creating admins |
+| `tests/e2e/teacher-flow.spec.ts` | teacher flow |
 
-Əhatə olunmayanlar: PDF-dən şəkil kəsmə və OCR (`lib/pdf-read.ts`), PDF yaratma və çevirmə alətlərinin
-işləməsi, real ödəniş səhifəsi və Android tətbiqi.
+Not covered: image cropping and OCR from PDF (`lib/pdf-read.ts`), the PDF creation and conversion tools,
+the real payment page and the Android app.
 
-## Mövcud xətalar (known issue)
+## Known issues
 
-Adında "known issue" olan testlər tətbiqdəki mövcud xətaları sənədləşdirir. Xəta qaldıqca "keçir",
-düzəldiləndə uğursuz olur. Onda `test.fail()` (unit testdə `it.fails`) silinməlidir.
+Tests with "known issue" in their name document defects that exist in the application. They pass while the
+defect is there and fail once it is fixed. Then remove `test.fail()` (`it.fails` in unit tests).

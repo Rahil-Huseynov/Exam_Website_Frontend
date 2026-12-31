@@ -85,7 +85,7 @@ export default function HomePage() {
     const animate = () => {
       if (!isPaused.current && !isDragging.current) {
         el.scrollLeft += 0.6
-        // Sonsuz döngü
+        // Infinite loop
         if (el.scrollLeft >= el.scrollWidth / 2) {
           el.scrollLeft = 0
         }
@@ -280,7 +280,7 @@ export default function HomePage() {
                       className="group flex-shrink-0 w-40"
                       draggable={false}
                       onClick={(e) => {
-                        // drag zamanı klik işləməsin
+                        // ignore clicks while dragging
                         if (isDragging.current) e.preventDefault()
                       }}
                     >

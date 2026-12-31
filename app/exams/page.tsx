@@ -226,7 +226,7 @@ export default function ExamsPage() {
         return;
       }
 
-      // Session-a həm bank, həm attempt yaz
+      // Store both the bank and the attempt in the session
       setTokenBank(token, bankId);
       if (typeof window !== "undefined") {
         window.sessionStorage.setItem(`exam_attempt_${token}`, attemptId);

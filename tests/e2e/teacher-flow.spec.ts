@@ -78,7 +78,7 @@ test("an admin approves it and it appears publicly with its author", async ({ pa
   await expect(page).toHaveURL(/\/az\/admin/)
   await page.getByRole("tab", { name: t["teacher.moderation.tab"] }).click()
   await expect(page.getByText(names.exam)).toBeVisible()
-  // exact: the "Yoxla" button must not match the "Yoxlamada" filter
+  // exact: the review button must not also match the "in review" filter
   const card = page.locator("div.border").filter({ hasText: names.exam })
     .filter({ has: page.getByRole("button", { name: t["teacher.moderation.review"], exact: true }) })
     .last()

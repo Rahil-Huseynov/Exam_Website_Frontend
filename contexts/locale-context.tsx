@@ -83,7 +83,7 @@ export function LocaleProvider({
   const router = useRouter()
 
   /*
-   * URL-dən ilkin dili götürürük.
+   * Take the initial language from the URL.
    */
   const [locale, setLocaleState] =
     useState<Locale>(() =>
@@ -93,7 +93,7 @@ export function LocaleProvider({
     )
 
   /*
-   * URL dəyişəndə locale-i yenilə.
+   * Update the locale when the URL changes.
    */
   useEffect(() => {
     const currentPath =
@@ -113,8 +113,8 @@ export function LocaleProvider({
   }, [pathname])
 
   /*
-   * Dil dəyişdirildikdə URL-də locale
-   * qorunur.
+   * Changing the language keeps the current
+   * page and replaces the locale in the URL.
    *
    * /az/exams
    *      ↓

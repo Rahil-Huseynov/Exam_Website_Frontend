@@ -278,7 +278,7 @@ export const latexPreviewStyles = `
     font-style: italic;
   }
   
-  /* Kök simvolu üçün xüsusi styling */
+  /* Special styling for the root symbol */
   .latex-preview .math-sqrt {
     border-top: 1px solid currentColor;
     padding-top: 1px;

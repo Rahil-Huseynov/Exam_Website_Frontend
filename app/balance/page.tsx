@@ -103,7 +103,7 @@ export default function BalancePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/5 to-accent/5 flex flex-col">
-      {/* ToastContainer: əgər layihənin rootunda varsa, buradan çıxara bilərsən */}
+      {/* ToastContainer: can be removed here if the project root already has one */}
       <ToastContainer position="top-right" autoClose={5000} hideProgressBar={false} newestOnTop closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
 
       <Navbar />

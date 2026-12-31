@@ -91,7 +91,7 @@ export async function apiCreateStudent(request: APIRequestContext, mail: Service
   return { email, password, firstName, token, id: me.id as number, publicId: me.publicId as string }
 }
 
-/** An exam with two questions whose correct answer is always "Düzgün". */
+/** An exam with two questions whose correct answer is always the first option. */
 export async function apiCreateExam(request: APIRequestContext, admin: string, { price = 2, type = "TEST" } = {}) {
   const suffix = `${Date.now() % 1_000_000}${++run}`
   const university = await apiPost(request, admin, "/questions/university", { name: `Universitet ${suffix}` })

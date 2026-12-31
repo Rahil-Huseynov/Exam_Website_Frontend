@@ -950,6 +950,6 @@ Please contact the author before using the project or its assets for commercial 
 
 # ⭐ İmtahanVer.net
 
-**Online sınaq imtahanı platforması**
+**Online practice exam platform**
 
 🌐 https://imtahanver.net
